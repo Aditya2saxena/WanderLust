@@ -1,0 +1,47 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="row">
+  <div class="col-lg-8 offset-lg-2">
+    <div class="page-heading mb-4">
+      <div>
+        <p class="section-kicker">Update Review</p>
+        <h1>Edit your review for <%= listing.title %></h1>
+      </div>
+    </div>
+
+    <form
+      method="POST"
+      action="/listings/<%= listing._id %>/reviews/<%= review._id %>/edit"
+      novalidate
+      class="needs-validation"
+    >
+      <div class="mb-3">
+        <label class="form-label" for="rating">Rating</label>
+        <select id="rating" name="review[rating]" class="form-select" required>
+          <% for (let value = 1; value <= 5; value++) { %>
+            <option value="<%= value %>" <%= review.rating === value ? "selected" : "" %>>
+              <%= value %> Star<%= value > 1 ? "s" : "" %>
+            </option>
+          <% } %>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="comment">Comment</label>
+        <textarea
+          id="comment"
+          name="review[comment]"
+          class="form-control"
+          rows="4"
+          required
+        ><%= review.comment %></textarea>
+        <div class="invalid-feedback">Please share your review.</div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-dark" type="submit">Save Review</button>
+        <a class="btn btn-outline-secondary" href="/listings/<%= listing._id %>">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>

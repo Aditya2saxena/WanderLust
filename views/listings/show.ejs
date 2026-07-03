@@ -1,0 +1,134 @@
+<% layout("/layouts/boilerplate") %>
+<% const imageUrl = typeof listing.image === "string" ? listing.image : listing.image?.url; %>
+<% const reviewCount = listing.reviews ? listing.reviews.length : 0; %>
+
+<section class="listing-detail">
+  <div class="card shadow-sm">
+    <img
+      src="<%= imageUrl %>"
+      alt="listing_image"
+      class="card-img-top"
+      style="height:350px; object-fit:cover;"
+    >
+    <div class="card-body p-4">
+      <h2 class="mb-3"><%= listing.title %></h2>
+      <p class="text-muted mb-3"><%= listing.description %></p>
+      <p class="mb-3">
+        Hosted by
+        <strong><%= listing.owner ? listing.owner.username : "WanderLust" %></strong>
+      </p>
+
+      <div class="listing-meta">
+        <span>&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</span>
+        <span><%= listing.location %>, <%= listing.country %></span>
+      </div>
+
+      <% if (currentUser && listing.owner && String(listing.owner._id) === String(currentUser._id)) { %>
+        <div class="detail-actions mt-4">
+          <a class="btn btn-dark" href="/listings/<%= listing._id %>/edit">Edit Listing</a>
+          <form method="POST" action="/listings/<%= listing._id %>/delete" class="d-inline">
+            <button class="btn btn-outline-danger" type="submit">Delete Listing</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<section class="mt-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <p class="section-kicker mb-2">Guest Feedback</p>
+          <h3 class="mb-3">Reviews (<%= reviewCount %>)</h3>
+
+          <% if (currentUser) { %>
+            <form
+              method="POST"
+              action="/listings/<%= listing._id %>/reviews"
+              novalidate
+              class="needs-validation"
+            >
+              <div class="mb-3">
+                <label class="form-label" for="rating">Rating</label>
+                <select id="rating" name="review[rating]" class="form-select" required>
+                  <option value="">Select a rating</option>
+                  <% for (let value = 1; value <= 5; value++) { %>
+                    <option value="<%= value %>"><%= value %> Star<%= value > 1 ? "s" : "" %></option>
+                  <% } %>
+                </select>
+                <div class="invalid-feedback">Please choose a rating.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label" for="comment">Comment</label>
+                <textarea
+                  id="comment"
+                  name="review[comment]"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Share your experience"
+                  required
+                ></textarea>
+                <div class="invalid-feedback">Please write your review.</div>
+              </div>
+
+              <button class="btn btn-dark" type="submit">Post Review</button>
+            </form>
+          <% } else { %>
+            <p class="mb-0">
+              <a href="/login">Login</a> to leave a review for this stay.
+            </p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="d-grid gap-3">
+        <% if (!reviewCount) { %>
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <p class="mb-0">No reviews yet. Be the first guest to share feedback.</p>
+            </div>
+          </div>
+        <% } %>
+
+        <% for (let review of listing.reviews) { %>
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <h5 class="mb-1"><%= review.author ? review.author.username : "Guest" %></h5>
+                  <p class="mb-2 text-warning">
+                    <% for (let star = 0; star < review.rating; star++) { %>&#9733;<% } %><% for (let star = review.rating; star < 5; star++) { %>&#9734;<% } %>
+                  </p>
+                </div>
+
+                <% if (currentUser && review.author && String(review.author._id) === String(currentUser._id)) { %>
+                  <div class="d-flex gap-2">
+                    <a
+                      class="btn btn-sm btn-outline-dark"
+                      href="/listings/<%= listing._id %>/reviews/<%= review._id %>/edit"
+                    >
+                      Edit
+                    </a>
+                    <form
+                      method="POST"
+                      action="/listings/<%= listing._id %>/reviews/<%= review._id %>/delete"
+                    >
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                <% } %>
+              </div>
+
+              <p class="mb-0"><%= review.comment %></p>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>

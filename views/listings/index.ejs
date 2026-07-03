@@ -1,0 +1,41 @@
+<% layout("/layouts/boilerplate") %>
+<% const fallbackImage = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e"; %>
+
+<div class="page-heading">
+  <div>
+    <p class="section-kicker">Property Collection</p>
+    <h1>All Listings</h1>
+  </div>
+  <a class="btn btn-dark" href="/listings/new">Create Listing</a>
+</div>
+
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+
+<% for(let listing of allListings) { %>
+<% const imageUrl = typeof listing.image === "string" ? listing.image : listing.image?.url; %>
+
+<div class="col">
+  <div class="card listing-card h-100 shadow-sm">
+
+    <a href="/listings/<%= listing._id %>">
+      <img
+        src="<%= imageUrl || fallbackImage %>"
+        class="card-img-top"
+        alt="listing_image"
+        style="height:20rem; object-fit:cover;"
+      />
+    </a>
+
+    <div class="card-body">
+      <p class="card-text mb-1">
+        <b><%= listing.title %></b>
+      </p>
+      <p class="listing-price mb-0">&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</p>
+    </div>
+
+  </div>
+</div>
+
+<% } %>
+
+</div>
