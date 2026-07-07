@@ -5,37 +5,174 @@
   <div>
     <p class="section-kicker">Property Collection</p>
     <h1>All Listings</h1>
+    <p class="text-muted mb-0">
+      <%= pagination.totalListings %> stay<%= pagination.totalListings === 1 ? "" : "s" %> found
+    </p>
   </div>
   <a class="btn btn-dark" href="/listings/new">Create Listing</a>
 </div>
 
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
-
-<% for(let listing of allListings) { %>
-<% const imageUrl = typeof listing.image === "string" ? listing.image : listing.image?.url; %>
-
-<div class="col">
-  <div class="card listing-card h-100 shadow-sm">
-
-    <a href="/listings/<%= listing._id %>">
-      <img
-        src="<%= imageUrl || fallbackImage %>"
-        class="card-img-top"
-        alt="listing_image"
-        style="height:20rem; object-fit:cover;"
+<section class="filter-shell mb-4">
+  <form method="GET" action="/listings" class="row g-3 align-items-end">
+    <div class="col-lg-4">
+      <label class="form-label">Search</label>
+      <input
+        type="text"
+        name="q"
+        class="form-control"
+        placeholder="Search by title, location, country, or description"
+        value="<%= filters.q %>"
       />
-    </a>
-
-    <div class="card-body">
-      <p class="card-text mb-1">
-        <b><%= listing.title %></b>
-      </p>
-      <p class="listing-price mb-0">&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</p>
     </div>
 
-  </div>
-</div>
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label">Country</label>
+      <select class="form-select" name="country">
+        <option value="">All Countries</option>
+        <% for (let country of countryOptions) { %>
+          <option value="<%= country %>" <%= filters.country === country ? "selected" : "" %>>
+            <%= country %>
+          </option>
+        <% } %>
+      </select>
+    </div>
 
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label">Location</label>
+      <select class="form-select" name="location">
+        <option value="">All Locations</option>
+        <% for (let location of locationOptions) { %>
+          <option value="<%= location %>" <%= filters.location === location ? "selected" : "" %>>
+            <%= location %>
+          </option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="col-md-4 col-lg-2">
+      <label class="form-label">Category</label>
+      <select class="form-select" name="category">
+        <option value="">All Categories</option>
+        <% for (let category of categories) { %>
+          <option value="<%= category %>" <%= filters.category === category ? "selected" : "" %>>
+            <%= category %>
+          </option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="col-md-6 col-lg-1">
+      <label class="form-label">Min</label>
+      <input type="number" name="minPrice" class="form-control" min="0" value="<%= filters.minPrice %>" />
+    </div>
+
+    <div class="col-md-6 col-lg-1">
+      <label class="form-label">Max</label>
+      <input type="number" name="maxPrice" class="form-control" min="0" value="<%= filters.maxPrice %>" />
+    </div>
+
+    <div class="col-md-6 col-lg-2">
+      <label class="form-label">Sort</label>
+      <select class="form-select" name="sort">
+        <option value="newest" <%= filters.sort === "newest" ? "selected" : "" %>>Newest</option>
+        <option value="oldest" <%= filters.sort === "oldest" ? "selected" : "" %>>Oldest</option>
+        <option value="lowest" <%= filters.sort === "lowest" ? "selected" : "" %>>Lowest Price</option>
+        <option value="highest" <%= filters.sort === "highest" ? "selected" : "" %>>Highest Price</option>
+        <option value="rating" <%= filters.sort === "rating" ? "selected" : "" %>>Highest Rated</option>
+      </select>
+    </div>
+
+    <div class="col-md-6 col-lg-2">
+      <label class="form-label">Per Page</label>
+      <select class="form-select" name="limit">
+        <% for (let option of pageSizeOptions) { %>
+          <option value="<%= option %>" <%= limit === option ? "selected" : "" %>><%= option %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="col-12 d-flex gap-2 flex-wrap">
+      <button class="btn btn-dark" type="submit">Apply Search & Filters</button>
+      <a class="btn btn-outline-secondary" href="/listings">Clear</a>
+    </div>
+  </form>
+</section>
+
+<% if (!allListings.length) { %>
+  <div class="empty-state-card">
+    <h3>No listings matched your search</h3>
+    <p class="text-muted mb-3">Try broader keywords or clear the active filters.</p>
+    <a class="btn btn-dark" href="/listings">Reset Search</a>
+  </div>
 <% } %>
 
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 g-4">
+  <% for (let listing of allListings) { %>
+    <% const imageUrl = typeof listing.image === "string" ? listing.image : listing.image?.url; %>
+    <div class="col">
+      <div class="card listing-card h-100 shadow-sm">
+        <a href="/listings/<%= listing._id %>">
+          <img
+            src="<%= imageUrl || fallbackImage %>"
+            class="card-img-top"
+            alt="listing_image"
+            style="height:20rem; object-fit:cover;"
+          />
+        </a>
+
+        <div class="card-body">
+          <div class="listing-card-top">
+            <span class="listing-chip"><%= listing.category %></span>
+            <% if (currentUser) { %>
+              <% if (listing.isFavorite) { %>
+                <form method="POST" action="/favorites/<%= listing._id %>/delete">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Saved</button>
+                </form>
+              <% } else { %>
+                <form method="POST" action="/favorites/<%= listing._id %>">
+                  <button class="btn btn-sm btn-outline-dark" type="submit">Save</button>
+                </form>
+              <% } %>
+            <% } %>
+          </div>
+
+          <p class="card-text mb-1">
+            <b><%= listing.title %></b>
+          </p>
+          <p class="listing-price mb-1">&#8377; <%= listing.price.toLocaleString("en-IN") %> / night</p>
+          <p class="text-muted mb-2"><%= listing.location %>, <%= listing.country %></p>
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">Rating: <%= listing.averageRating.toFixed(1) %> / 5</small>
+            <small class="text-muted"><%= listing.reviewCount %> review<%= listing.reviewCount === 1 ? "" : "s" %></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% } %>
 </div>
+
+<% if (pagination.totalPages > 1) { %>
+  <nav aria-label="Listings pagination" class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap gap-2">
+      <li class="page-item <%= pagination.hasPreviousPage ? "" : "disabled" %>">
+        <a class="page-link" href="/listings?<%= queryWithoutPage ? `${queryWithoutPage}&` : "" %>page=<%= currentPage - 1 %>">
+          Previous
+        </a>
+      </li>
+
+      <% for (let page = 1; page <= pagination.totalPages; page++) { %>
+        <li class="page-item <%= page === currentPage ? "active" : "" %>">
+          <a class="page-link" href="/listings?<%= queryWithoutPage ? `${queryWithoutPage}&` : "" %>page=<%= page %>">
+            <%= page %>
+          </a>
+        </li>
+      <% } %>
+
+      <li class="page-item <%= pagination.hasNextPage ? "" : "disabled" %>">
+        <a class="page-link" href="/listings?<%= queryWithoutPage ? `${queryWithoutPage}&` : "" %>page=<%= currentPage + 1 %>">
+          Next
+        </a>
+      </li>
+    </ul>
+  </nav>
+<% } %>

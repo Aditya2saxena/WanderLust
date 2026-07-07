@@ -5,6 +5,7 @@ const initData = require("./data.js");
 const Listing = require("../models/listing.js");
 const User = require("../models/user.js");
 const connectDB = require("../config/db.js");
+const { inferCategory } = require("../utils/listingOptions.js");
 
 const DEMO_USERNAME = process.env.DEMO_USER_USERNAME || "demo";
 const DEMO_EMAIL = process.env.DEMO_USER_EMAIL || "demo@wanderlust.com";
@@ -46,6 +47,7 @@ const initDB = async () => {
 
   const listingsWithOwner = initData.data.map((listing) => ({
     ...listing,
+    category: listing.category || inferCategory(listing),
     owner: demoUser._id,
   }));
 
@@ -64,6 +66,11 @@ const initDB = async () => {
       `Assigned demo user as owner to ${legacyFix.modifiedCount} pre-existing listing(s) that had no owner`
     );
   }
+
+  await Listing.updateMany(
+    { $or: [{ category: { $exists: false } }, { category: null }, { category: "" }] },
+    [{ $set: { category: "Unique Stays" } }]
+  );
 
   console.log(
     `Data was initialized: ${listingsWithOwner.length} listings, all owned by "${demoUser.username}"`

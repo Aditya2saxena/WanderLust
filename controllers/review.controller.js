@@ -12,6 +12,7 @@ module.exports.createReview = async (req, res) => {
 
   const review = new Review(req.body.review);
   review.author = req.user._id;
+  review.listing = listing._id;
 
   await review.save();
   listing.reviews.push(review._id);

@@ -7,7 +7,14 @@ function validateListing(req, res, next) {
     throw new ExpressError(400, "Send valid data for listing");
   }
 
-  const requiredFields = ["title", "description", "price", "country", "location"];
+  const requiredFields = [
+    "title",
+    "description",
+    "price",
+    "country",
+    "location",
+    "category",
+  ];
   for (const field of requiredFields) {
     if (!String(listing[field] ?? "").trim()) {
       throw new ExpressError(400, `${field} is required`);
